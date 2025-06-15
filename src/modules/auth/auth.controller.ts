@@ -9,6 +9,9 @@ import { RegisterDto } from './dto/register.dto';
 import { LoginResponseDto } from './dto/login-response.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { LoginDto } from './dto/login.dto';
+import { Roles } from '../../common/decorators/roles.decorator';
+import { RolesGuard } from '../../common/guards/roles.guard';
+import { UserRole } from '../users/entities/user.entity';
 
 @ApiTags('Auth')
 @Controller('auth')
@@ -37,6 +40,14 @@ export class AuthController {
   @ApiBearerAuth()
   @Get('profile')
   getProfile(@Req() req: Request & { user: any }) {
+    return req.user;
+  }
+
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @ApiBearerAuth()
+  @Roles(UserRole.ADMIN)
+  @Get('admin/profile')
+  getAdminProfile(@Req() req: Request & { user: any }) {
     return req.user;
   }
 }
